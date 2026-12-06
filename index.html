@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixelPlay Arcade</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d35;--accent:#7c5cff;--cyan:#37e6d5;--text:#f4f6ff;--muted:#aab3d0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial;background:radial-gradient(circle at top,#202950,#0b1020 55%);color:var(--text)}
+header{padding:28px 7%;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-bottom:1px solid #293252}
+.logo{font-weight:900;font-size:1.4rem;letter-spacing:1px}.logo span{color:var(--cyan)}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px}nav a:hover{color:white}
+.hero{padding:60px 7% 35px;max-width:1200px;margin:auto}.tag{color:var(--cyan);font-weight:700;text-transform:uppercase;letter-spacing:2px;font-size:.8rem}
+h1{font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.02;margin:12px 0}h1 em{color:var(--cyan);font-style:normal}
+p{color:var(--muted);line-height:1.65}.btn{background:var(--accent);color:white;border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+main{max-width:1200px;margin:auto;padding:0 7% 60px}.section-title{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:20px}
+.card{background:linear-gradient(145deg,#1b2544,#121a30);border:1px solid #293456;border-radius:20px;padding:22px;box-shadow:0 12px 35px #0002}
+.icon{font-size:2.8rem}.card h3{margin:10px 0 4px}.card p{font-size:.93rem}.game{margin-top:28px}
+#arena{height:230px;background:#090e1c;border:1px solid #35415f;border-radius:16px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#target{display:none;position:absolute;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,#37e6d5,#7c5cff);font-size:25px;cursor:pointer;box-shadow:0 0 24px #37e6d588}
+.stats{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);margin:14px 0}.stats b{color:white}
+footer{text-align:center;border-top:1px solid #293252;padding:28px;color:var(--muted)}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="logo">PIXEL<span>PLAY</span> ✦</div><nav><a href="#games">Games</a><a href="#play">Play now</a><a href="#about">About</a></nav></header>
+<section class="hero"><div class="tag">Your browser. Your arcade.</div><h1>Ready, player one?<br><em>Let’s play.</em></h1><p>A tiny, colorful arcade hub. Jump into a quick challenge, beat your best score, and have fun—no downloads required.</p><a class="btn" href="#play">Play reaction challenge ↓</a></section>
+<main>
+<section id="games"><div class="section-title"><div><div class="tag">Featured</div><h2>Choose your vibe</h2></div><small>More games coming soon</small></div>
+<div class="grid">
+<article class="card"><div class="icon">🎯</div><h3>Reaction Rush</h3><p>Tap the glowing target as many times as you can before the timer runs out.</p><a class="btn" href="#play">Play game</a></article>
+<article class="card"><div class="icon">🧩</div><h3>Brain Break</h3><p>Quick puzzles and mini challenges are planned for the next update.</p><small>Coming soon</small></article>
+<article class="card"><div class="icon">🚀</div><h3>Space Sprint</h3><p>A fast arcade adventure is on the roadmap. Stay tuned for new levels.</p><small>Coming soon</small></article>
+</div></section>
+<section id="play" class="game card"><div class="tag">Playable mini-game</div><h2>Reaction Rush</h2><p>Press Start, then hit the target whenever it appears. Score as many points as possible in 15 seconds.</p>
+<div class="stats"><span>Time: <b id="time">15</b>s</span><span>Score: <b id="score">0</b></span><span>Best: <b id="best">0</b></span></div>
+<div id="arena"><span id="message">Press Start to begin!</span><button id="target" aria-label="Hit target">✦</button></div><p><button class="btn" id="start">Start game</button> <small id="status">Ready when you are.</small></p>
+</section>
+<section id="about" style="margin-top:35px"><h2>About PixelPlay</h2><p>A starter arcade website made for learning and having fun. This demo is free and contains no accounts, payments, or tracking.</p></section>
+</main><footer>© <span id="year"></span> PixelPlay Arcade · Built for fun</footer>
+<script>
+const target=document.querySelector('#target'),arena=document.querySelector('#arena'),start=document.querySelector('#start'),scoreEl=document.querySelector('#score'),timeEl=document.querySelector('#time'),bestEl=document.querySelector('#best'),msg=document.querySelector('#message'),status=document.querySelector('#status');
+let score=0,time=15,active=false,timer=null;let best=Number(localStorage.getItem('pixelplay-best')||0);bestEl.textContent=best;document.querySelector('#year').textContent=new Date().getFullYear();
+function move(){const maxX=arena.clientWidth-70,maxY=arena.clientHeight-70;target.style.left=Math.max(5,Math.random()*maxX)+'px';target.style.top=Math.max(5,Math.random()*maxY)+'px'}
+function end(){active=false;clearInterval(timer);target.style.display='none';msg.style.display='block';msg.textContent='Time! Final score: '+score;start.disabled=false;start.textContent='Play again';status.textContent='Nice run! Try beating your best.';if(score>best){best=score;localStorage.setItem('pixelplay-best',best);bestEl.textContent=best}}
+start.onclick=()=>{if(active)return;score=0;time=15;active=true;scoreEl.textContent=score;timeEl.textContent=time;msg.style.display='none';target.style.display='block';start.disabled=true;start.textContent='Playing…';status.textContent='Tap the star!';move();timer=setInterval(()=>{time--;timeEl.textContent=time;if(time<=0)end()},1000)};
+target.onclick=()=>{if(!active)return;score++;scoreEl.textContent=score;move()};
+</script></body></html>
